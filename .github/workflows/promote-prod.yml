@@ -1,0 +1,32 @@
+# Promote to prod: Actions > "Promote to prod" > Run workflow > pick the service.
+# Opens a pull request in ksys-life-insurance-app-gitops that gives prod the version dev runs now
+# (prod never gets a version that skipped dev). A release manager must approve it (CODEOWNERS in
+# that repository); merging deploys to prod.
+name: Promote to prod
+
+on:
+  workflow_dispatch:
+    inputs:
+      service:
+        description: Service to promote (prod gets the version dev runs now)
+        type: choice
+        options:
+          - customer-service
+          - policy-service
+          - premium-service
+          - payment-service
+          - claims-service
+          - notification-service
+          - frontend
+
+permissions: {}
+
+jobs:
+  promote:
+    uses: Ksys-solution-arc/ksys-Life-insurance-Centralized-CI/.github/workflows/reusable-gitops-pr.yml@v1
+    with:
+      environment: prod
+      service: ${{ inputs.service }}
+      app-id: ${{ vars.GITOPS_APP_ID }}
+    secrets:
+      GITOPS_APP_PRIVATE_KEY: ${{ secrets.GITOPS_APP_PRIVATE_KEY }}

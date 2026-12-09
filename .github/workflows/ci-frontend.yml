@@ -1,0 +1,51 @@
+# CI for the portal pages image (frontend/Dockerfile -> ECR ksys-life/frontend). Static files
+# only, so it uses the central container pipeline directly: Dockerfile lint, image build,
+# Trivy scan, push to ECR on main.
+name: CI · Frontend
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "frontend/**"
+      - ".github/workflows/ci-frontend.yml"
+  pull_request:
+    paths:
+      - "frontend/**"
+      - ".github/workflows/ci-frontend.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: ci-frontend-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  security-events: write # Trivy findings in the Security tab
+  packages: write # only used if registry-type is ghcr
+  id-token: write # GitHub OIDC sign-in to AWS for the ECR push
+
+jobs:
+  image:
+    uses: Ksys-solution-arc/ksys-Life-insurance-Centralized-CI/.github/workflows/reusable-container-security.yml@v1
+    with:
+      working-directory: frontend
+      image-name: frontend
+      push: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+      registry-type: ecr
+      aws-region: ${{ vars.AWS_REGION }}
+      aws-role-arn: ${{ vars.AWS_ROLE_ARN }}
+    secrets: inherit
+
+  # After the image is pushed (main only): pull request in ksys-life-insurance-app-gitops that
+  # sets this commit's image for frontend in dev. Merging it deploys to dev (Argo CD).
+  deploy-dev:
+    needs: image
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    uses: Ksys-solution-arc/ksys-Life-insurance-Centralized-CI/.github/workflows/reusable-gitops-pr.yml@v1
+    with:
+      environment: dev
+      service: frontend
+      app-id: ${{ vars.GITOPS_APP_ID }}
+    secrets:
+      GITOPS_APP_PRIVATE_KEY: ${{ secrets.GITOPS_APP_PRIVATE_KEY }}

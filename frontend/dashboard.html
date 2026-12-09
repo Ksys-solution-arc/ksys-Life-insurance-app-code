@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard – KSYS Life</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<header class="appbar">
+  <a class="wordmark" href="dashboard.html">KSYS Life</a>
+  <nav aria-label="Main">
+    <a href="dashboard.html" aria-current="page">Dashboard</a>
+    <a href="policy-new.html">Policies</a>
+    <a href="claims.html">Claims</a>
+    <a href="payments.html">Payments</a>
+    <a href="api.html">API</a>
+  </nav>
+  <a class="signout" href="/customer">Customer portal</a>
+</header>
+
+<main class="workspace">
+  <div class="page-head">
+    <div>
+      <h1>Dashboard</h1>
+      <p class="lead">Live figures from the Customer, Policy, Payment and Claims services. <span id="as-of"></span></p>
+    </div>
+    <div class="actions">
+      <button type="button" class="secondary" id="refresh">Refresh</button>
+      <a class="primary as-button" href="policy-new.html">New policy</a>
+    </div>
+  </div>
+
+  <section class="tiles" aria-label="Key figures">
+    <div class="tile"><span class="tile-label">Customers</span><span class="tile-value" id="t-customers">—</span><span class="tile-sub" id="t-customers-sub"></span></div>
+    <div class="tile"><span class="tile-label">Active policies</span><span class="tile-value" id="t-policies">—</span><span class="tile-sub" id="t-policies-sub"></span></div>
+    <div class="tile"><span class="tile-label">Premiums collected</span><span class="tile-value" id="t-collected">—</span><span class="tile-sub" id="t-collected-sub"></span></div>
+    <div class="tile"><span class="tile-label">Open claims</span><span class="tile-value" id="t-claims">—</span><span class="tile-sub" id="t-claims-sub"></span></div>
+  </section>
+
+  <section class="panel" aria-labelledby="h-customers" style="margin-bottom: var(--space-6)">
+    <div class="panel-head">
+      <h2 id="h-customers">Customers</h2>
+      <span class="hint" id="customers-note"></span>
+      <a href="policy-new.html">Add a customer</a>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Customer</th><th>Date of birth</th><th>Mobile</th><th>Email</th><th>PAN</th><th>Address</th><th>KYC</th><th class="num">Policies</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+        <tbody id="customers-body"></tbody>
+      </table>
+    </div>
+    <p class="error" id="customers-error" role="alert"></p>
+  </section>
+
+  <div class="split">
+    <div class="main stack">
+      <section class="panel" aria-labelledby="h-recent">
+        <div class="panel-head">
+          <h2 id="h-recent">Recent policies</h2>
+          <a href="policy-new.html">Issue a policy</a>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Policy</th><th>Customer</th><th>Plan</th><th class="num">Sum assured</th><th class="num">Premium</th><th>Status</th></tr></thead>
+            <tbody id="recent-policies"></tbody>
+          </table>
+        </div>
+        <p class="error" id="policies-error" role="alert"></p>
+      </section>
+
+      <section class="panel" aria-labelledby="h-claims">
+        <div class="panel-head">
+          <h2 id="h-claims">Claims that need action</h2>
+          <a href="claims.html">All claims</a>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Claim</th><th>Customer</th><th>Type</th><th class="num">Claimed</th><th>Status</th><th>Updated</th></tr></thead>
+            <tbody id="open-claims"></tbody>
+          </table>
+        </div>
+        <p class="error" id="claims-error" role="alert"></p>
+      </section>
+    </div>
+
+    <div class="side stack">
+      <section class="panel" aria-labelledby="h-status">
+        <h2 id="h-status">Policies by status</h2>
+        <ul class="bars" id="status-bars"></ul>
+      </section>
+      <section class="panel" aria-labelledby="h-payments">
+        <div class="panel-head">
+          <h2 id="h-payments">Latest payments</h2>
+          <a href="payments.html">All payments</a>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Policy</th><th class="num">Amount</th><th>Status</th></tr></thead>
+            <tbody id="latest-payments"></tbody>
+          </table>
+        </div>
+        <p class="error" id="payments-error" role="alert"></p>
+      </section>
+    </div>
+  </div>
+</main>
+
+<script src="common.js"></script>
+<script src="dashboard.js"></script>
+</body>
+</html>

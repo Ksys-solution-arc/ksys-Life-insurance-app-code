@@ -1,0 +1,74 @@
+/* KSYS Life theme tokens (from the KSYS Life design system).
+   Light is the default; dark applies with the OS setting or <html data-theme="dark">. */
+:root {
+  --surface: #F7F8FA;
+  --surface-raised: #FFFFFF;
+  --ink: #0F1B2D;
+  --ink-muted: #4A5868;
+  --line: #D9DEE5;
+  --brand: #0B4F6C;
+  --on-brand: #FFFFFF;
+  --brand-soft: #E3F0F6;
+  --accent: #E8A33D;
+  --on-accent: #2B1A00;
+  --success: #1E7A4C;
+  --success-soft: #E4F4EA;
+  --danger: #B42318;
+  --danger-soft: #FDECEA;
+  --focus-ring: var(--brand);
+
+  /* Brand panel stays deep blue in both themes */
+  --panel: #0B4F6C;
+  --panel-ink: #FFFFFF;
+  --panel-muted: #D6E6EE;
+  --panel-arc: #165F80;
+
+  --font-sans: "Inter", "Noto Sans Devanagari", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 16px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --surface: #0F1720;
+    --surface-raised: #17212C;
+    --ink: #E8EDF3;
+    --ink-muted: #A3B0BF;
+    --line: #2A3644;
+    --brand: #5FB3D4;
+    --on-brand: #06202C;
+    --brand-soft: #163A4A;
+    --accent: #F0B55A;
+    --success: #5BC48D;
+    --success-soft: #173A29;
+    --danger: #F97066;
+    --danger-soft: #3D1A18;
+    --panel: #0B3A50;
+  }
+}
+
+:root[data-theme="dark"] {
+  --surface: #0F1720;
+  --surface-raised: #17212C;
+  --ink: #E8EDF3;
+  --ink-muted: #A3B0BF;
+  --line: #2A3644;
+  --brand: #5FB3D4;
+  --on-brand: #06202C;
+  --brand-soft: #163A4A;
+  --accent: #F0B55A;
+  --success: #5BC48D;
+  --success-soft: #173A29;
+  --danger: #F97066;
+  --danger-soft: #3D1A18;
+  --panel: #0B3A50;
+}

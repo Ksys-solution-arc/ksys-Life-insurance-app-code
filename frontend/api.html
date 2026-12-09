@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>API reference – KSYS Life</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<header class="appbar">
+  <a class="wordmark" href="dashboard.html">KSYS Life</a>
+  <nav aria-label="Main">
+    <a href="dashboard.html">Dashboard</a>
+    <a href="policy-new.html">Policies</a>
+    <a href="claims.html">Claims</a>
+    <a href="payments.html">Payments</a>
+    <a href="api.html" aria-current="page">API</a>
+  </nav>
+  <a class="signout" href="/customer">Customer portal</a>
+</header>
+
+<main class="workspace">
+  <div class="page-head">
+    <div>
+      <h1>API reference</h1>
+      <p class="lead">Every service endpoint, reached through the gateway on either portal address. Status is checked live.</p>
+    </div>
+    <div class="actions">
+      <button type="button" class="secondary" id="check">Check status</button>
+    </div>
+  </div>
+
+  <section class="panel" aria-labelledby="h-addr" style="margin-bottom: var(--space-6)">
+    <h2 id="h-addr">Addresses</h2>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>What</th><th>Address</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td>Customer portal</td><td class="id"><a href="/customer">http://localhost:8080</a></td><td>Sign in, register, a customer's own policies</td></tr>
+          <tr><td>Staff portal</td><td class="id"><a href="dashboard.html">http://localhost:8090</a></td><td>Dashboard, new policy, claims, payments, this page</td></tr>
+          <tr><td>API (through either portal)</td><td class="id">http://localhost:8080/api/…</td><td>Same routes on :8090</td></tr>
+          <tr><td>Premium API docs</td><td class="id">http://localhost:8083/docs</td><td>Interactive FastAPI docs, direct to the service</td></tr>
+          <tr><td>PostgreSQL</td><td class="id">localhost:5432</td><td>Six databases; password is DB_PASSWORD in .env</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="stack" id="services"></div>
+</main>
+
+<script src="common.js"></script>
+<script src="api-endpoints.js"></script>
+<script>
+(function () {
+  const { h, call } = window.KSYS;
+  const box = document.querySelector("#services");
+  const status = {};
+
+  box.replaceChildren(...window.KSYS_ENDPOINTS.map((s) => {
+    status[s.service] = h("span", { class: "badge" }, "Checking…");
+    return h("section", { class: "panel", "aria-labelledby": `h-${s.service}` },
+      h("div", { class: "panel-head" },
+        h("h2", { id: `h-${s.service}` }, `${s.service} Service`),
+        status[s.service]),
+      h("p", { class: "muted" }, `${s.language} · port ${s.port} · database ${s.database}`),
+      h("div", { class: "table-wrap" },
+        h("table", { class: "data-table" },
+          h("thead", null, h("tr", null, h("th", null, "Method"), h("th", null, "Path"), h("th", null, "Purpose"))),
+          h("tbody", null, s.endpoints.map(([m, path, what]) => h("tr", null,
+            h("td", null, h("span", { class: `method m-${m.toLowerCase()}` }, m)),
+            h("td", { class: "id" }, path),
+            h("td", null, what)))))));
+  }));
+
+  async function check() {
+    await Promise.all(window.KSYS_ENDPOINTS.map(async (s) => {
+      const el = status[s.service];
+      try {
+        const r = await call(s.service, "GET", `${s.base}/health`);
+        el.className = "badge " + (r.status === "UP" ? "ok" : "bad");
+        el.textContent = r.status === "UP" ? "Up" : r.status;
+      } catch {
+        el.className = "badge bad";
+        el.textContent = "Down";
+      }
+    }));
+  }
+  document.querySelector("#check").addEventListener("click", check);
+  check();
+})();
+</script>
+</body>
+</html>

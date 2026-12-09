@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in – KSYS Life</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="login.css">
+</head>
+<body>
+<div class="page">
+
+  <section class="brand-panel" aria-label="About KSYS Life">
+    <div class="wordmark">KSYS Life</div>
+
+    <div class="pitch">
+      <h2>Your family's protection, one sign-in away.</h2>
+      <p>Manage every KSYS Life policy in one place, at any hour.</p>
+      <ul class="benefits">
+        <li>
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>
+          View policies and download premium certificates
+        </li>
+        <li>
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/></svg>
+          Pay premiums by UPI, card, net banking or NACH
+        </li>
+        <li>
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          Track your claims at every step
+        </li>
+      </ul>
+    </div>
+
+    <p class="legal">KSYS Life Insurance · IRDAI Reg. No. [YOUR NUMBER] · Insurance is the subject matter of solicitation.</p>
+
+    <svg class="arcs" aria-hidden="true" width="320" height="320" viewBox="0 0 320 320">
+      <path class="arc" d="M 320 224 A 96 96 0 0 0 224 320"/>
+      <path class="arc" d="M 320 160 A 160 160 0 0 0 160 320"/>
+      <path class="arc" d="M 320 96 A 224 224 0 0 0 96 320"/>
+      <path class="sun" d="M 256 320 A 64 64 0 0 1 320 256 L 320 320 Z"/>
+    </svg>
+  </section>
+
+  <main class="signin-panel">
+    <div class="topbar">
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true">English</button>
+        <button type="button" data-lang="hi" aria-pressed="false">हिन्दी</button>
+      </div>
+      <a href="#help">Help</a>
+    </div>
+
+    <div class="center">
+      <div class="card">
+        <div>
+          <h1>Sign in</h1>
+          <p class="muted">Customers and advisors use the same sign-in.</p>
+        </div>
+
+        <div class="tabs" role="tablist" aria-label="Sign-in method">
+          <button type="button" role="tab" id="tab-otp" aria-controls="form-mobile" aria-selected="true">Mobile OTP</button>
+          <button type="button" role="tab" id="tab-password" aria-controls="form-password" aria-selected="false" tabindex="-1">Email &amp; password</button>
+        </div>
+
+        <!-- Step 1: mobile number -->
+        <form id="form-mobile" role="tabpanel" aria-labelledby="tab-otp" novalidate>
+          <div class="field">
+            <label for="mobile">Registered mobile number</label>
+            <div class="phone">
+              <span>+91</span>
+              <input id="mobile" name="mobile" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="98765 43210" maxlength="11" aria-describedby="mobile-hint mobile-error">
+            </div>
+            <p class="hint" id="mobile-hint">We'll send a 6-digit code by SMS to the number on your policy.</p>
+            <p class="error" id="mobile-error" role="alert"></p>
+          </div>
+          <button class="primary" type="submit">Send OTP</button>
+        </form>
+
+        <!-- Step 2: OTP -->
+        <form id="form-otp" hidden novalidate>
+          <div class="field">
+            <span class="label" id="otp-label">Enter the 6-digit code sent to <span id="otp-number"></span></span>
+            <div class="otp" role="group" aria-labelledby="otp-label">
+              <input aria-label="Digit 1" inputmode="numeric" autocomplete="one-time-code" maxlength="1">
+              <input aria-label="Digit 2" inputmode="numeric" maxlength="1">
+              <input aria-label="Digit 3" inputmode="numeric" maxlength="1">
+              <input aria-label="Digit 4" inputmode="numeric" maxlength="1">
+              <input aria-label="Digit 5" inputmode="numeric" maxlength="1">
+              <input aria-label="Digit 6" inputmode="numeric" maxlength="1">
+            </div>
+            <p class="error" id="otp-error" role="alert"></p>
+            <div class="otp-foot">
+              <button type="button" class="link-button" id="resend" disabled>Resend code in 0:30</button>
+              <button type="button" class="link-button" id="change-number">Change number</button>
+            </div>
+          </div>
+          <button class="primary" type="submit">Verify and sign in</button>
+        </form>
+
+        <!-- Email and password -->
+        <form id="form-password" role="tabpanel" aria-labelledby="tab-password" hidden novalidate>
+          <div class="field">
+            <label for="username">Email or customer ID</label>
+            <input class="input" id="username" name="username" type="text" autocomplete="username" placeholder="you@example.com or CUS-100001">
+          </div>
+          <div class="field">
+            <div class="field-head">
+              <label for="password">Password</label>
+              <a href="register.html?mode=reset">Forgot password?</a>
+            </div>
+            <input class="input" id="password" name="password" type="password" autocomplete="current-password">
+            <p class="error" id="password-error" role="alert"></p>
+          </div>
+          <button class="primary" type="submit">Sign in</button>
+        </form>
+
+        <p class="muted register">New to online services? <a href="register.html">Register with your policy number</a></p>
+
+        <div class="safety">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+          <span>KSYS Life will never ask for your OTP or password by phone, SMS or email.</span>
+        </div>
+      </div>
+    </div>
+
+    <p class="hint helpline"><a href="/staff">KSYS Life staff? Open the staff portal</a></p>
+    <p class="hint helpline" id="help">Need help? Call [YOUR TOLL-FREE NUMBER], 8 AM – 8 PM, Monday to Saturday</p>
+  </main>
+</div>
+<script src="login.js"></script>
+</body>
+</html>

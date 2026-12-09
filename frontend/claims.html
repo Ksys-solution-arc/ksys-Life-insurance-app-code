@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Claims – KSYS Life</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<header class="appbar">
+  <a class="wordmark" href="dashboard.html">KSYS Life</a>
+  <nav aria-label="Main">
+    <a href="dashboard.html">Dashboard</a>
+    <a href="policy-new.html">Policies</a>
+    <a href="claims.html" aria-current="page">Claims</a>
+    <a href="payments.html">Payments</a>
+    <a href="api.html">API</a>
+  </nav>
+  <a class="signout" href="/customer">Customer portal</a>
+</header>
+
+<main class="workspace">
+  <div class="page-head">
+    <div>
+      <h1>Claims</h1>
+      <p class="lead">Review, approve and settle claims. Every step is recorded in the claim's history.</p>
+    </div>
+    <div class="actions">
+      <button type="button" class="primary" id="open-register">Register claim</button>
+    </div>
+  </div>
+
+  <!-- Register a claim -->
+  <section class="panel" id="register-panel" aria-labelledby="h-register" hidden>
+    <div class="panel-head">
+      <h2 id="h-register">Register a claim</h2>
+      <button type="button" class="small-button" id="close-register">Cancel</button>
+    </div>
+    <div class="row">
+      <div class="field grow">
+        <label for="r-policy">Policy number</label>
+        <input class="input" id="r-policy" placeholder="POL-500001" autocomplete="off">
+      </div>
+      <button type="button" class="secondary" id="r-lookup">Look up policy</button>
+    </div>
+    <p class="lookup-result" id="r-policy-info" aria-live="polite"></p>
+    <div class="grid-2">
+      <div class="field">
+        <label for="r-type">Claim type</label>
+        <select class="input" id="r-type">
+          <option value="DEATH">Death</option>
+          <option value="MATURITY">Maturity</option>
+          <option value="SURRENDER">Surrender</option>
+          <option value="RIDER">Rider</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="r-amount">Amount claimed (₹)</label>
+        <input class="input" id="r-amount" inputmode="decimal" placeholder="50,00,000">
+      </div>
+    </div>
+    <div class="field">
+      <label for="r-desc">Description <span class="optional">(optional)</span></label>
+      <textarea class="input" id="r-desc" rows="2"></textarea>
+    </div>
+    <fieldset class="field">
+      <legend class="label">Documents received</legend>
+      <div class="checks" id="r-docs"></div>
+    </fieldset>
+    <p class="error" id="r-error" role="alert"></p>
+    <div class="action-row">
+      <button type="button" class="primary" id="r-submit">Register claim</button>
+    </div>
+  </section>
+
+  <div class="split" style="margin-top: var(--space-6)">
+    <section class="panel main" aria-labelledby="h-list">
+      <div class="panel-head">
+        <h2 id="h-list" class="visually-hidden">Claims list</h2>
+        <div class="filter-tabs" role="group" aria-label="Filter by status" id="filters"></div>
+        <button type="button" class="small-button" id="refresh">Refresh</button>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Claim</th><th>Policy</th><th>Type</th><th class="num">Claimed</th><th>Status</th><th>Updated</th></tr></thead>
+          <tbody id="claims-body"></tbody>
+        </table>
+      </div>
+      <p class="error" id="list-error" role="alert"></p>
+    </section>
+
+    <section class="panel side detail" id="detail" aria-labelledby="d-title" hidden>
+      <div class="panel-head">
+        <h2 id="d-title"></h2>
+        <span id="d-status"></span>
+      </div>
+      <dl id="d-facts"></dl>
+
+      <h3>Documents</h3>
+      <ul class="doc-list" id="d-docs"></ul>
+      <div id="d-add-docs" class="stack" style="gap: var(--space-2)">
+        <div class="checks" id="d-missing-checks"></div>
+        <div><button type="button" class="small-button" id="d-add-docs-btn">Mark as received</button></div>
+      </div>
+
+      <div id="d-actions" class="stack" style="gap: var(--space-4)">
+        <h3>Next step</h3>
+        <div class="field" id="d-amount-field" hidden>
+          <label for="d-amount">Approved amount (₹)</label>
+          <input class="input" id="d-amount" inputmode="decimal">
+        </div>
+        <div class="field">
+          <label for="d-note">Note <span class="optional">(saved in the history)</span></label>
+          <textarea class="input" id="d-note" rows="2"></textarea>
+        </div>
+        <div class="action-row" id="d-buttons"></div>
+      </div>
+      <p class="error" id="d-error" role="alert"></p>
+
+      <h3>History</h3>
+      <ol class="timeline" id="d-history"></ol>
+    </section>
+  </div>
+</main>
+
+<script src="common.js"></script>
+<script src="claims.js"></script>
+</body>
+</html>

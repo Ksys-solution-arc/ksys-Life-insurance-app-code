@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My policies – KSYS Life</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<header class="appbar">
+  <a class="wordmark" href="my.html">KSYS Life</a>
+  <nav aria-label="Main">
+    <a href="#policies" aria-current="page">My policies</a>
+    <a href="#payments">Payments</a>
+    <a href="#claims">Claims</a>
+    <a href="#messages">Messages</a>
+    <a href="#profile">Profile</a>
+  </nav>
+  <a class="signout" href="index.html" id="sign-out">Sign out</a>
+</header>
+
+<main class="workspace portal">
+  <section class="welcome" aria-labelledby="hello">
+    <div>
+      <h1 id="hello">Welcome</h1>
+      <p class="lead" id="hello-sub">Loading your policies…</p>
+    </div>
+    <div class="due-card" id="due-card" hidden>
+      <span class="tile-label">Next premium due</span>
+      <span class="tile-value" id="due-amount"></span>
+      <span class="tile-sub" id="due-when"></span>
+      <button type="button" class="primary" id="due-pay">Pay now</button>
+    </div>
+  </section>
+  <div class="banner" id="result" role="status" hidden></div>
+  <p class="error" id="page-error" role="alert"></p>
+
+  <section id="policies" class="portal-section" aria-labelledby="h-policies">
+    <h2 id="h-policies">My policies</h2>
+    <div class="policy-cards" id="policy-cards"></div>
+  </section>
+
+  <!-- Pay premium (opens under the chosen policy's card) -->
+  <template id="pay-template">
+    <div class="inline-form">
+      <h3>Pay premium</h3>
+      <p class="muted pay-line"></p>
+      <fieldset class="field">
+        <legend class="label">Pay with</legend>
+        <div class="segmented four pay-methods">
+          <label><input type="radio" name="pay-method" value="UPI" checked><span>UPI</span></label>
+          <label><input type="radio" name="pay-method" value="CARD"><span>Card</span></label>
+          <label><input type="radio" name="pay-method" value="NETBANKING"><span>Net banking</span></label>
+          <label><input type="radio" name="pay-method" value="NACH"><span>Auto-debit</span></label>
+        </div>
+      </fieldset>
+      <p class="error pay-error" role="alert"></p>
+      <div class="action-row">
+        <button type="button" class="primary pay-confirm">Pay</button>
+        <button type="button" class="secondary pay-cancel">Cancel</button>
+      </div>
+    </div>
+  </template>
+
+  <!-- Make a claim -->
+  <template id="claim-template">
+    <div class="inline-form">
+      <h3>Make a claim</h3>
+      <div class="grid-2">
+        <div class="field">
+          <label>Type of claim</label>
+          <select class="input claim-type">
+            <option value="MATURITY">Maturity payout</option>
+            <option value="SURRENDER">Surrender the policy</option>
+            <option value="RIDER">Rider benefit (illness, accident)</option>
+            <option value="DEATH">Death of the life insured</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Amount claimed (₹)</label>
+          <input class="input claim-amount" inputmode="decimal">
+        </div>
+      </div>
+      <div class="field">
+        <label>Tell us what happened</label>
+        <textarea class="input claim-desc" rows="3"></textarea>
+      </div>
+      <p class="hint claim-docs"></p>
+      <p class="error claim-error" role="alert"></p>
+      <div class="action-row">
+        <button type="button" class="primary claim-confirm">Submit claim</button>
+        <button type="button" class="secondary claim-cancel">Cancel</button>
+      </div>
+    </div>
+  </template>
+
+  <div class="split">
+    <section id="payments" class="panel main portal-section" aria-labelledby="h-payments">
+      <h2 id="h-payments">Payments</h2>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Date</th><th>Policy</th><th class="num">Amount</th><th>Method</th><th>Status</th><th>Reference</th></tr></thead>
+          <tbody id="payments-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="messages" class="panel side portal-section" aria-labelledby="h-messages">
+      <h2 id="h-messages">Messages</h2>
+      <ul class="messages" id="messages-list"></ul>
+    </section>
+  </div>
+
+  <section id="claims" class="panel portal-section" aria-labelledby="h-claims">
+    <h2 id="h-claims">Claims</h2>
+    <div id="claims-list" class="claim-cards"></div>
+  </section>
+
+  <section id="profile" class="panel portal-section detail" aria-labelledby="h-profile">
+    <h2 id="h-profile">Profile</h2>
+    <dl id="profile-facts"></dl>
+    <p class="hint">To change your details, call [YOUR TOLL-FREE NUMBER] or visit a branch with ID proof.</p>
+  </section>
+</main>
+
+<script src="common.js"></script>
+<script src="my.js"></script>
+</body>
+</html>

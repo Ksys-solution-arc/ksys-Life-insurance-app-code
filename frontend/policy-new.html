@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>New policy – KSYS Life</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<header class="appbar">
+  <a class="wordmark" href="dashboard.html">KSYS Life</a>
+  <nav aria-label="Main">
+    <a href="dashboard.html">Dashboard</a>
+    <a href="policy-new.html" aria-current="page">Policies</a>
+    <a href="claims.html">Claims</a>
+    <a href="payments.html">Payments</a>
+    <a href="api.html">API</a>
+  </nav>
+  <a class="signout" href="/customer">Customer portal</a>
+</header>
+
+<main class="workspace">
+  <p class="breadcrumb"><a href="dashboard.html">Dashboard</a> / New policy</p>
+  <h1>New policy</h1>
+  <p class="lead">Issue a life policy for a new or existing customer. The premium is quoted live as you fill in the cover.</p>
+
+  <div class="layout">
+    <form id="policy-form" class="sections" novalidate>
+
+      <!-- 1. Customer -->
+      <section class="panel" aria-labelledby="s-customer">
+        <h2 id="s-customer"><span class="step">1</span> Customer</h2>
+        <fieldset>
+          <legend class="visually-hidden">Customer type</legend>
+          <div class="segmented">
+            <label><input type="radio" name="customerMode" value="existing" checked><span>Existing customer</span></label>
+            <label><input type="radio" name="customerMode" value="new"><span>New customer</span></label>
+          </div>
+        </fieldset>
+
+        <div id="existing-customer">
+          <div class="row">
+            <div class="field grow">
+              <label for="customerId">Customer ID, name or mobile</label>
+              <input class="input" id="customerId" placeholder="CUS-100001, a name or a mobile number" autocomplete="off" aria-describedby="customer-hint customer-error">
+            </div>
+            <button type="button" class="secondary" id="find-customer">Find customer</button>
+          </div>
+          <p class="hint" id="customer-hint">Leave it empty and press Find customer to pick from the 10 newest customers.</p>
+          <p class="error" id="customer-error" role="alert"></p>
+          <div class="results" id="customer-results" hidden>
+            <p class="hint" id="results-note" aria-live="polite"></p>
+            <ul class="result-list" id="result-list"></ul>
+          </div>
+        </div>
+
+        <div id="new-customer" class="new-customer" hidden>
+          <div class="grid-2">
+            <div class="field">
+              <label for="nc-first">First name</label>
+              <input class="input" id="nc-first" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="nc-last">Last name</label>
+              <input class="input" id="nc-last" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="nc-dob">Date of birth</label>
+              <input class="input" id="nc-dob" type="date">
+            </div>
+            <div class="field">
+              <label for="nc-pan">PAN</label>
+              <input class="input mono" id="nc-pan" maxlength="10" placeholder="ABCDE1234F" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="nc-phone">Mobile number</label>
+              <div class="affix">
+                <span>+91</span>
+                <input id="nc-phone" type="tel" inputmode="numeric" maxlength="11" placeholder="98765 43210" autocomplete="off">
+              </div>
+            </div>
+            <div class="field">
+              <label for="nc-email">Email</label>
+              <input class="input" id="nc-email" type="email" placeholder="name@example.com" autocomplete="off">
+            </div>
+          </div>
+          <div class="field">
+            <label for="nc-address">Address <span class="optional">(optional)</span></label>
+            <input class="input" id="nc-address" autocomplete="off">
+          </div>
+          <p class="error" id="new-customer-error" role="alert"></p>
+          <div class="row">
+            <button type="button" class="secondary" id="create-customer">Create customer</button>
+          </div>
+        </div>
+
+        <div class="customer-card" id="customer-card" hidden>
+          <div>
+            <p class="customer-name" id="c-name"></p>
+            <p class="meta" id="c-meta"></p>
+          </div>
+          <div class="kyc-box">
+            <span class="badge" id="c-kyc"></span>
+            <button type="button" class="link-button" id="verify-kyc" hidden>Mark KYC verified</button>
+          </div>
+        </div>
+        <p class="error" id="kyc-error" role="alert"></p>
+        <div class="banner warn" id="kyc-warning" hidden>
+          KYC is not verified yet. You can propose this policy, but verify KYC before you activate it.
+        </div>
+      </section>
+
+      <!-- 2. Plan -->
+      <section class="panel" aria-labelledby="s-plan">
+        <h2 id="s-plan"><span class="step">2</span> Plan</h2>
+        <fieldset class="plans">
+          <legend class="visually-hidden">Choose a plan</legend>
+          <label class="plan">
+            <input type="radio" name="productType" value="TermLife" checked>
+            <span class="plan-name">Term Life</span>
+            <span class="plan-desc">Pure protection. Pays the sum assured if the life insured dies during the term.</span>
+            <span class="plan-meta">Cover up to age 85</span>
+          </label>
+          <label class="plan">
+            <input type="radio" name="productType" value="WholeLife">
+            <span class="plan-name">Whole Life</span>
+            <span class="plan-desc">Lifelong cover that also builds savings value.</span>
+            <span class="plan-meta">Cover up to age 100</span>
+          </label>
+          <label class="plan">
+            <input type="radio" name="productType" value="Endowment">
+            <span class="plan-name">Endowment</span>
+            <span class="plan-desc">Savings plan that pays at maturity, or on death if earlier.</span>
+            <span class="plan-meta">Matures by age 75</span>
+          </label>
+          <label class="plan">
+            <input type="radio" name="productType" value="Ulip">
+            <span class="plan-name">ULIP</span>
+            <span class="plan-desc">Market-linked investment with life cover built in.</span>
+            <span class="plan-meta">Matures by age 75</span>
+          </label>
+        </fieldset>
+      </section>
+
+      <!-- 3. Cover -->
+      <section class="panel" aria-labelledby="s-cover">
+        <h2 id="s-cover"><span class="step">3</span> Cover</h2>
+
+        <div class="field">
+          <label for="sumAssured">Sum assured</label>
+          <div class="affix">
+            <span>₹</span>
+            <input id="sumAssured" inputmode="numeric" value="50,00,000" aria-describedby="sa-hint">
+          </div>
+          <div class="chips" role="group" aria-label="Common amounts">
+            <button type="button" class="chip" data-amount="2500000">₹25 lakh</button>
+            <button type="button" class="chip" data-amount="5000000">₹50 lakh</button>
+            <button type="button" class="chip" data-amount="10000000">₹1 crore</button>
+            <button type="button" class="chip" data-amount="20000000">₹2 crore</button>
+          </div>
+          <p class="hint" id="sa-hint">Minimum ₹1,00,000.</p>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="termYears">Policy term (years)</label>
+            <input class="input" id="termYears" type="number" min="5" max="40" value="25" aria-describedby="term-hint">
+            <p class="hint" id="term-hint">5 to 40 years.</p>
+          </div>
+          <fieldset class="field">
+            <legend class="label">Uses tobacco or nicotine?</legend>
+            <div class="segmented">
+              <label><input type="radio" name="smoker" value="false" checked><span>No</span></label>
+              <label><input type="radio" name="smoker" value="true"><span>Yes</span></label>
+            </div>
+          </fieldset>
+        </div>
+
+        <fieldset class="field">
+          <legend class="label">Pay premium</legend>
+          <div class="segmented four">
+            <label><input type="radio" name="frequency" value="Monthly" checked><span>Monthly</span></label>
+            <label><input type="radio" name="frequency" value="Quarterly"><span>Quarterly</span></label>
+            <label><input type="radio" name="frequency" value="HalfYearly"><span>Half-yearly</span></label>
+            <label><input type="radio" name="frequency" value="Yearly"><span>Yearly</span></label>
+          </div>
+        </fieldset>
+      </section>
+
+      <!-- 4. Nominees -->
+      <section class="panel" aria-labelledby="s-nominees">
+        <h2 id="s-nominees"><span class="step">4</span> Nominees</h2>
+        <p class="hint">Who receives the sum assured. Shares must add up to 100%.</p>
+        <div id="nominees" class="nominees"></div>
+        <div class="row between">
+          <button type="button" class="secondary" id="add-nominee">Add nominee</button>
+          <p class="share-total" id="share-total" aria-live="polite"></p>
+        </div>
+      </section>
+    </form>
+
+    <!-- Summary -->
+    <aside class="summary" aria-labelledby="s-summary">
+      <div class="panel summary-card" id="summary">
+        <h2 id="s-summary">Premium</h2>
+        <div id="quote-empty" class="muted">Find a customer to see the premium.</div>
+        <div id="quote-box" hidden>
+          <p class="price"><span id="q-installment">—</span> <span class="per" id="q-per"></span></p>
+          <dl class="breakdown">
+            <div><dt>Annual premium</dt><dd id="q-annual"></dd></div>
+            <div><dt>Base premium</dt><dd id="q-base"></dd></div>
+            <div><dt>Age factor</dt><dd id="q-age"></dd></div>
+            <div><dt>Tobacco loading</dt><dd id="q-smoker"></dd></div>
+            <div><dt>Tax</dt><dd id="q-tax"></dd></div>
+          </dl>
+          <p class="hint">Quote <span class="mono" id="q-id"></span>. Rates are illustrative until approved rate tables are loaded.</p>
+        </div>
+        <p class="error" id="quote-error" role="alert"></p>
+
+        <ul class="checklist" id="checklist">
+          <li data-check="customer">Customer found</li>
+          <li data-check="quote">Plan and cover are eligible</li>
+          <li data-check="nominees">Nominee shares total 100%</li>
+          <li data-check="declaration">Declaration accepted</li>
+        </ul>
+
+        <label class="check">
+          <input type="checkbox" id="declaration">
+          <span>The customer has read the policy terms and the benefit illustration, and the details above are correct.</span>
+        </label>
+
+        <button type="button" class="primary" id="issue" disabled>Issue policy</button>
+        <p class="error" id="issue-error" role="alert"></p>
+      </div>
+
+      <div class="panel summary-card success" id="issued" hidden>
+        <span class="badge" id="i-status">Proposed</span>
+        <h2>Policy <span class="mono" id="i-id"></span> created</h2>
+        <p class="muted" id="i-text"></p>
+        <dl class="breakdown" id="i-dates" hidden>
+          <div><dt>Starts</dt><dd id="i-start"></dd></div>
+          <div><dt>Matures</dt><dd id="i-maturity"></dd></div>
+        </dl>
+        <p class="hint" id="i-notify"></p>
+        <button type="button" class="primary" id="activate">Activate policy</button>
+        <a class="secondary as-button" id="collect-premium" href="payments.html">Collect first premium</a>
+        <a class="secondary as-button" href="policy-new.html">Start another policy</a>
+        <p class="error" id="activate-error" role="alert"></p>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<template id="nominee-row">
+  <div class="nominee">
+    <div class="field">
+      <label>Full name</label>
+      <input class="input" data-k="name" autocomplete="off">
+    </div>
+    <div class="field">
+      <label>Relationship</label>
+      <select class="input" data-k="relationship">
+        <option>Spouse</option><option>Son</option><option>Daughter</option>
+        <option>Father</option><option>Mother</option><option>Brother</option>
+        <option>Sister</option><option>Other</option>
+      </select>
+    </div>
+    <div class="field share">
+      <label>Share %</label>
+      <input class="input" data-k="sharePercent" type="number" min="1" max="100" value="100">
+    </div>
+    <button type="button" class="icon-button" data-remove aria-label="Remove nominee">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+</template>
+
+<script src="policy-new.js"></script>
+</body>
+</html>

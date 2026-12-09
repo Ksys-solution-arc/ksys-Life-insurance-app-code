@@ -1,0 +1,23 @@
+# Java
+customer-service/target/
+# .NET
+policy-service/bin/
+policy-service/obj/
+# Python
+__pycache__/
+.venv/
+.pytest_cache/
+.coverage
+# Go
+payment-service/payment-service
+# Node
+claims-service/node_modules/
+claims-service/dist/
+# Rust
+notification-service/target/
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store
+# Secrets
+.env

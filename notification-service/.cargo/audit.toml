@@ -1,0 +1,13 @@
+# cargo-audit settings for the Notification Service (read by `cargo audit` and the central CI).
+#
+# Each ignored advisory needs a reason and should be re-checked when dependencies change.
+[advisories]
+ignore = [
+    # rsa: Marvin timing attack. Pulled into Cargo.lock only by sqlx's optional MySQL driver
+    # (sqlx-mysql). This service enables only the "postgres" feature, so rsa is never compiled:
+    # `cargo tree -i rsa --target all` prints nothing.
+    "RUSTSEC-2023-0071",
+    # libsqlite3-sys: bundled SQLite CVE. Pulled into Cargo.lock only by sqlx's optional SQLite
+    # driver (sqlx-sqlite); never compiled for the same reason.
+    "RUSTSEC-2026-0459",
+]

@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Payments – KSYS Life</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<header class="appbar">
+  <a class="wordmark" href="dashboard.html">KSYS Life</a>
+  <nav aria-label="Main">
+    <a href="dashboard.html">Dashboard</a>
+    <a href="policy-new.html">Policies</a>
+    <a href="claims.html">Claims</a>
+    <a href="payments.html" aria-current="page">Payments</a>
+    <a href="api.html">API</a>
+  </nav>
+  <a class="signout" href="/customer">Customer portal</a>
+</header>
+
+<main class="workspace">
+  <div class="page-head">
+    <div>
+      <h1>Payments</h1>
+      <p class="lead">Premium payments collected through the Payment Service. Payments are simulated: no money moves.</p>
+    </div>
+    <div class="actions">
+      <button type="button" class="primary" id="open-record">Record payment</button>
+    </div>
+  </div>
+
+  <!-- Record a payment -->
+  <section class="panel" id="record-panel" aria-labelledby="h-record" hidden>
+    <div class="panel-head">
+      <h2 id="h-record">Record a premium payment</h2>
+      <button type="button" class="small-button" id="close-record">Cancel</button>
+    </div>
+    <div class="row">
+      <div class="field grow">
+        <label for="p-policy">Policy number</label>
+        <input class="input" id="p-policy" placeholder="POL-500001" autocomplete="off">
+      </div>
+      <button type="button" class="secondary" id="p-lookup">Look up policy</button>
+    </div>
+    <p class="lookup-result" id="p-policy-info" aria-live="polite"></p>
+    <div class="grid-2">
+      <div class="field">
+        <label for="p-amount">Amount (₹)</label>
+        <input class="input" id="p-amount" inputmode="decimal" placeholder="1,270.83">
+      </div>
+      <div class="field">
+        <label for="p-method">Method</label>
+        <select class="input" id="p-method">
+          <option value="UPI">UPI</option>
+          <option value="CARD">Card</option>
+          <option value="NETBANKING">Net banking</option>
+          <option value="NACH">NACH auto-debit</option>
+        </select>
+      </div>
+    </div>
+    <p class="hint">Test tip: amounts ending in 13 paise (such as 1,270.13) are declined by the simulated gateway.</p>
+    <p class="error" id="p-error" role="alert"></p>
+    <div class="action-row">
+      <button type="button" class="primary" id="p-submit">Collect payment</button>
+    </div>
+  </section>
+
+  <div class="banner" id="result" role="status" hidden></div>
+
+  <section class="tiles" aria-label="Totals" style="margin-top: var(--space-6)">
+    <div class="tile"><span class="tile-label">Collected</span><span class="tile-value" id="t-collected">—</span><span class="tile-sub" id="t-collected-sub"></span></div>
+    <div class="tile"><span class="tile-label">Refunded</span><span class="tile-value" id="t-refunded">—</span><span class="tile-sub" id="t-refunded-sub"></span></div>
+    <div class="tile"><span class="tile-label">Failed</span><span class="tile-value" id="t-failed">—</span><span class="tile-sub">Declined by the gateway</span></div>
+    <div class="tile"><span class="tile-label">Payments</span><span class="tile-value" id="t-count">—</span><span class="tile-sub" id="t-count-sub"></span></div>
+  </section>
+
+  <section class="panel" aria-labelledby="h-list">
+    <div class="panel-head">
+      <h2 id="h-list">All payments</h2>
+      <div class="row" style="align-items:center">
+        <label class="visually-hidden" for="filter-policy">Filter by policy</label>
+        <input class="input" id="filter-policy" placeholder="Filter by policy, e.g. POL-500001" style="width: 280px; height: 40px">
+        <button type="button" class="small-button" id="clear-filter">Clear</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Payment</th><th>Policy</th><th>Customer</th><th class="num">Amount</th><th>Method</th><th>Status</th><th>Date</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+        <tbody id="payments-body"></tbody>
+      </table>
+    </div>
+    <p class="error" id="list-error" role="alert"></p>
+  </section>
+</main>
+
+<script src="common.js"></script>
+<script src="payments.js"></script>
+</body>
+</html>

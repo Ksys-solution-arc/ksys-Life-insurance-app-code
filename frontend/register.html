@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Register – KSYS Life</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="login.css">
+  <link rel="stylesheet" href="register.css">
+</head>
+<body>
+<div class="page">
+
+  <section class="brand-panel" aria-label="About KSYS Life">
+    <a class="wordmark" href="index.html">KSYS Life</a>
+
+    <div class="pitch">
+      <h2 id="pitch-title">Set up online access in three steps.</h2>
+      <p>Have your policy document and the mobile phone registered on your policy with you.</p>
+      <ol class="steps-list" aria-label="Steps">
+        <li data-step="1" aria-current="step"><span>1</span> Confirm it's you</li>
+        <li data-step="2"><span>2</span> Enter the code sent by SMS</li>
+        <li data-step="3"><span>3</span> <span id="step3-label">Create your password</span></li>
+      </ol>
+    </div>
+
+    <p class="legal">KSYS Life Insurance · IRDAI Reg. No. [YOUR NUMBER] · Insurance is the subject matter of solicitation.</p>
+
+    <svg class="arcs" aria-hidden="true" width="320" height="320" viewBox="0 0 320 320">
+      <path class="arc" d="M 320 224 A 96 96 0 0 0 224 320"/>
+      <path class="arc" d="M 320 160 A 160 160 0 0 0 160 320"/>
+      <path class="arc" d="M 320 96 A 224 224 0 0 0 96 320"/>
+      <path class="sun" d="M 256 320 A 64 64 0 0 1 320 256 L 320 320 Z"/>
+    </svg>
+  </section>
+
+  <main class="signin-panel">
+    <div class="topbar">
+      <a href="index.html">Back to sign in</a>
+      <a href="#help">Help</a>
+    </div>
+
+    <div class="center">
+      <div class="card">
+
+        <!-- Step 1: identity -->
+        <form id="step-details" novalidate>
+          <div>
+            <h1 id="title">Register for online access</h1>
+            <p class="muted" id="subtitle">We'll match your details to your policy.</p>
+          </div>
+          <div class="field">
+            <label for="policyId">Policy number</label>
+            <input class="input mono" id="policyId" autocomplete="off" placeholder="POL-500001" aria-describedby="policy-hint">
+            <p class="hint" id="policy-hint">Printed at the top of your policy document.</p>
+          </div>
+          <div class="field">
+            <label for="dob">Date of birth of the policyholder</label>
+            <input class="input" id="dob" type="date" autocomplete="bday">
+          </div>
+          <div class="field">
+            <label for="mobile">Mobile number registered on the policy</label>
+            <div class="phone">
+              <span>+91</span>
+              <input id="mobile" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="98765 43210" maxlength="11">
+            </div>
+          </div>
+          <p class="error" id="details-error" role="alert"></p>
+          <button class="primary" type="submit">Continue</button>
+        </form>
+
+        <!-- Step 2: OTP -->
+        <form id="step-otp" hidden novalidate>
+          <div>
+            <h1>Enter the code</h1>
+            <p class="muted">We sent a 6-digit code by SMS to <span id="otp-number"></span>.</p>
+          </div>
+          <div class="otp" role="group" aria-label="6-digit code">
+            <input aria-label="Digit 1" inputmode="numeric" autocomplete="one-time-code" maxlength="1">
+            <input aria-label="Digit 2" inputmode="numeric" maxlength="1">
+            <input aria-label="Digit 3" inputmode="numeric" maxlength="1">
+            <input aria-label="Digit 4" inputmode="numeric" maxlength="1">
+            <input aria-label="Digit 5" inputmode="numeric" maxlength="1">
+            <input aria-label="Digit 6" inputmode="numeric" maxlength="1">
+          </div>
+          <p class="error" id="otp-error" role="alert"></p>
+          <div class="otp-foot">
+            <button type="button" class="link-button" id="resend" disabled>Resend code in 0:30</button>
+            <button type="button" class="link-button" id="back-details">Change details</button>
+          </div>
+          <button class="primary" type="submit">Verify</button>
+        </form>
+
+        <!-- Step 3: password -->
+        <form id="step-password" hidden novalidate>
+          <div>
+            <h1 id="pw-title">Create your password</h1>
+            <p class="muted">You'll use it with your email or customer ID on the sign-in page.</p>
+          </div>
+          <div class="field">
+            <label for="new-password">New password</label>
+            <input class="input" id="new-password" type="password" autocomplete="new-password" aria-describedby="pw-rules">
+            <ul class="rules" id="pw-rules">
+              <li data-rule="length">At least 8 characters</li>
+              <li data-rule="letter">At least one letter</li>
+              <li data-rule="digit">At least one number</li>
+            </ul>
+          </div>
+          <div class="field">
+            <label for="confirm-password">Type it again</label>
+            <input class="input" id="confirm-password" type="password" autocomplete="new-password">
+          </div>
+          <p class="error" id="password-error" role="alert"></p>
+          <button class="primary" type="submit" id="save-password">Create account</button>
+        </form>
+
+        <!-- Done -->
+        <div id="step-done" class="done-panel" hidden>
+          <svg aria-hidden="true" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>
+          <h1 id="done-title">You're registered</h1>
+          <p class="muted" id="done-text">Sign in with your customer ID <strong class="mono" id="done-customer"></strong> or your email, and your new password.</p>
+          <a class="primary as-button" href="index.html">Go to sign in</a>
+        </div>
+
+        <div class="safety">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+          <span>KSYS Life will never ask for your OTP or password by phone, SMS or email.</span>
+        </div>
+      </div>
+    </div>
+
+    <p class="hint helpline" id="help">Need help? Call [YOUR TOLL-FREE NUMBER], 8 AM – 8 PM, Monday to Saturday</p>
+  </main>
+</div>
+<script src="register.js"></script>
+</body>
+</html>

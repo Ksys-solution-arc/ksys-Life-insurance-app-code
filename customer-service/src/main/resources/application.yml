@@ -1,0 +1,23 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: customer-service
+  # Default: in-memory H2 in PostgreSQL mode (tests, quick local runs).
+  # Docker sets SPRING_DATASOURCE_URL / _USERNAME / _PASSWORD to use customer_db in PostgreSQL.
+  datasource:
+    url: jdbc:h2:mem:customer_db;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""
+    hikari:
+      initialization-fail-timeout: 60000   # wait up to 60 s for the database to come up
+  sql:
+    init:
+      mode: always        # runs schema.sql on start (CREATE ... IF NOT EXISTS)
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics

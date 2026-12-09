@@ -1,0 +1,51 @@
+# CI for the Payment Service (go). The pipeline itself lives in the central CI repository:
+# Ksys-solution-arc/ksys-Life-insurance-Centralized-CI.
+name: CI · Payment Service
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "payment-service/**"
+      - ".github/workflows/ci-payment-service.yml"
+  pull_request:
+    paths:
+      - "payment-service/**"
+      - ".github/workflows/ci-payment-service.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: ci-payment-service-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  security-events: write # Trivy findings in the Security tab
+  packages: write # only used if registry-type is ghcr
+  id-token: write # GitHub OIDC sign-in to AWS for the ECR push
+
+jobs:
+  ci:
+    uses: Ksys-solution-arc/ksys-Life-insurance-Centralized-CI/.github/workflows/reusable-full-ci.yml@v1
+    with:
+      language: go
+      service-name: payment-service
+      working-directory: payment-service
+      push-image: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+      registry-type: ecr
+      aws-region: ${{ vars.AWS_REGION }} # organization variable, e.g. ap-south-1
+      aws-role-arn: ${{ vars.AWS_ROLE_ARN }} # organization variable, from Terraform output
+    secrets: inherit
+
+  # After the image is pushed (main only): pull request in ksys-life-insurance-app-gitops that
+  # sets this commit's image for payment-service in dev. Merging it deploys to dev (Argo CD).
+  deploy-dev:
+    needs: ci
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    uses: Ksys-solution-arc/ksys-Life-insurance-Centralized-CI/.github/workflows/reusable-gitops-pr.yml@v1
+    with:
+      environment: dev
+      service: payment-service
+      app-id: ${{ vars.GITOPS_APP_ID }}
+    secrets:
+      GITOPS_APP_PRIVATE_KEY: ${{ secrets.GITOPS_APP_PRIVATE_KEY }}

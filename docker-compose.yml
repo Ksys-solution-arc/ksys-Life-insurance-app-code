@@ -1,0 +1,108 @@
+name: ksys-life-insurance
+
+# One PostgreSQL server, six separate databases (one per service, each with its own login).
+# Every login uses the same password: DB_PASSWORD from .env (copy .env.example).
+# The default below is for local development only.
+
+x-db-wait: &db-wait
+  depends_on:
+    postgres:
+      condition: service_healthy
+
+services:
+  postgres:
+    restart: unless-stopped
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ksys_admin
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-ksys_dev}
+      POSTGRES_DB: postgres
+      CUSTOMER_DB_PASSWORD: ${DB_PASSWORD:-ksys_dev}
+      POLICY_DB_PASSWORD: ${DB_PASSWORD:-ksys_dev}
+      PREMIUM_DB_PASSWORD: ${DB_PASSWORD:-ksys_dev}
+      PAYMENT_DB_PASSWORD: ${DB_PASSWORD:-ksys_dev}
+      CLAIMS_DB_PASSWORD: ${DB_PASSWORD:-ksys_dev}
+      NOTIFICATION_DB_PASSWORD: ${DB_PASSWORD:-ksys_dev}
+    ports: ["5432:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./database/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # TCP check (-h 127.0.0.1): during first-time setup PostgreSQL listens only on its internal
+      # socket, so this stays unhealthy until setup has finished and the real server is up.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U ksys_admin -d postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  customer-service:
+    restart: unless-stopped
+    build: ./customer-service
+    ports: ["8081:8081"]
+    <<: *db-wait
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/customer_db
+      SPRING_DATASOURCE_USERNAME: customer_svc
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-ksys_dev}
+
+  policy-service:
+    restart: unless-stopped
+    build: ./policy-service
+    ports: ["8082:8082"]
+    <<: *db-wait
+    environment:
+      ConnectionStrings__PolicyDb: Host=postgres;Port=5432;Database=policy_db;Username=policy_svc;Password=${DB_PASSWORD:-ksys_dev}
+
+  premium-service:
+    restart: unless-stopped
+    build: ./premium-service
+    ports: ["8083:8083"]
+    <<: *db-wait
+    environment:
+      TAX_RATE: "0.0"
+      DATABASE_URL: postgresql://premium_svc:${DB_PASSWORD:-ksys_dev}@postgres:5432/premium_db
+
+  payment-service:
+    restart: unless-stopped
+    build: ./payment-service
+    ports: ["8084:8084"]
+    <<: *db-wait
+    environment:
+      DATABASE_URL: postgres://payment_svc:${DB_PASSWORD:-ksys_dev}@postgres:5432/payment_db?sslmode=disable
+
+  claims-service:
+    restart: unless-stopped
+    build: ./claims-service
+    ports: ["8085:8085"]
+    <<: *db-wait
+    environment:
+      DATABASE_URL: postgres://claims_svc:${DB_PASSWORD:-ksys_dev}@postgres:5432/claims_db
+
+  notification-service:
+    restart: unless-stopped
+    build: ./notification-service
+    ports: ["8086:8086"]
+    <<: *db-wait
+    environment:
+      DATABASE_URL: postgres://notification_svc:${DB_PASSWORD:-ksys_dev}@postgres:5432/notification_db
+
+  gateway:
+    restart: unless-stopped
+    image: nginx:1.27-alpine
+    ports:
+      - "8080:8080"   # customer portal
+      - "8090:8090"   # staff portal
+    volumes:
+      - ./gateway/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./gateway/api-routes.conf:/etc/nginx/api-routes.conf:ro
+      - ./frontend:/usr/share/nginx/html:ro
+    depends_on:
+      - customer-service
+      - policy-service
+      - premium-service
+      - payment-service
+      - claims-service
+      - notification-service
+
+volumes:
+  pgdata:
