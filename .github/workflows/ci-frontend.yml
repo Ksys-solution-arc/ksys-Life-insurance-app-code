@@ -27,11 +27,11 @@ permissions:
 
 jobs:
   image:
-    uses: Ksys-solution-arc/ksys-Life-insurance-Centralized-CI/.github/workflows/reusable-container-security.yml@v1
+    uses: Ksys-solution-arc/ksys-Life-insurance-centralized-CI/.github/workflows/reusable-container-security.yml@v1
     with:
       working-directory: frontend
       image-name: frontend
-      push: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+      push: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
       registry-type: ecr
       aws-region: ${{ vars.AWS_REGION }}
       aws-role-arn: ${{ vars.AWS_ROLE_ARN }}
@@ -41,8 +41,8 @@ jobs:
   # sets this commit's image for frontend in dev. Merging it deploys to dev (Argo CD).
   deploy-dev:
     needs: image
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    uses: Ksys-solution-arc/ksys-Life-insurance-Centralized-CI/.github/workflows/reusable-gitops-pr.yml@v1
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    uses: Ksys-solution-arc/ksys-Life-insurance-centralized-CI/.github/workflows/reusable-gitops-pr.yml@v1
     with:
       environment: dev
       service: frontend

@@ -23,7 +23,7 @@ permissions: {}
 
 jobs:
   promote:
-    uses: Ksys-solution-arc/ksys-Life-insurance-Centralized-CI/.github/workflows/reusable-gitops-pr.yml@v1
+    uses: Ksys-solution-arc/ksys-Life-insurance-centralized-CI/.github/workflows/reusable-gitops-pr.yml@v1
     with:
       environment: prod
       service: ${{ inputs.service }}
