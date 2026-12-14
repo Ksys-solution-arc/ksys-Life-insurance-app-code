@@ -6,6 +6,8 @@ COPY src ./src
 RUN mvn -q package -DskipTests
 
 FROM eclipse-temurin:21-jre-alpine
+# Alpine security fixes published after this base image (re-applied on every build).
+RUN apk upgrade --no-cache
 RUN addgroup -S app && adduser -S -G app app
 WORKDIR /app
 COPY --from=build /src/target/customer-service-1.0.0.jar app.jar
