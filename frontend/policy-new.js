@@ -18,9 +18,11 @@
   async function call(service, method, path, body) {
     let res;
     try {
+      // Keycloak access token for Kong (auth.js); nothing on localhost
+      const auth = window.KSYS_AUTH ? await window.KSYS_AUTH.headers() : {};
       res = await fetch(API + path, {
         method,
-        headers: body ? { "Content-Type": "application/json" } : {},
+        headers: { ...(body ? { "Content-Type": "application/json" } : {}), ...auth },
         body: body ? JSON.stringify(body) : undefined,
       });
     } catch {

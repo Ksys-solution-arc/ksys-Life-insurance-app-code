@@ -14,11 +14,23 @@ Shared files: `theme.css` (theme tokens, light and dark), `app.css` (staff and p
 `login.css` (sign-in layout), `common.js` (API calls, formatting, safe DOM building) and
 `api-endpoints.js` (the endpoint list behind `api.html` and `docs/API.md`).
 
-## Sign-in is for testing only
+## Sign-in
 
-There is no authentication service yet. The OTP is always `123456`, any password of 8 or more
-characters is accepted, and the customer is found by reading the customer list in the browser.
-The staff portal has no sign-in at all. Add an authentication service before real use.
+On EKS both portals sign in through **Keycloak** (repository `ksys-life-insurance-keycloak`) at
+`https://auth.<domain>`; `auth.js` does the OpenID Connect flow with PKCE and adds the access token
+to every `/api/*` call, which Kong checks.
+
+| Portal | Realm | Client | Pages that need a sign-in |
+|--------|-------|--------|---------------------------|
+| Customer (`<domain>`) | `ksys-customers` | `customer-portal` | `my.html` (the customer record is the one with the account's email) |
+| Staff (`staff.<domain>`) | `ksys-staff` | `staff-portal` | every staff page (`<script src="auth.js" data-require-login>`) |
+
+`index.html` shows **Sign in securely** and **Create your account** (Keycloak's own pages);
+`register.html` forwards to Keycloak's registration.
+
+**Locally (`localhost`) there is no Keycloak:** `auth.js` switches itself off and the old test
+sign-in stays (OTP `123456`, any password of 8+ characters; the staff portal opens without a
+sign-in). Use it for development only.
 
 ## Changing a page
 
