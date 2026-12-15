@@ -48,6 +48,7 @@ a { color: var(--brand); font-weight: 500; }
 .muted { margin: 0; font-size: 14px; line-height: 20px; color: var(--ink-muted); }
 .hint { margin: 0; font-size: 12px; line-height: 16px; color: var(--ink-muted); }
 
+.tabs[hidden] { display: none; }
 .tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); }
 .tabs button { font: inherit; font-size: 14px; font-weight: 500; min-height: 40px; border-radius: 6px; cursor: pointer; background: transparent; color: var(--ink-muted); border: 1px solid transparent; }
 .tabs button[aria-selected="true"] { background: var(--surface-raised); color: var(--brand); border-color: var(--ink-muted); }
