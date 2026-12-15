@@ -3,6 +3,14 @@
 // Steps 2 and 3 are stubs until an authentication service exists: see apiSendOtp,
 // apiVerifyOtp and apiSavePassword.
 (function () {
+  // With Keycloak (every address except localhost), customers create their account on
+  // Keycloak's registration page; passwords are reset from its sign-in page.
+  const auth = window.KSYS_AUTH;
+  if (auth && auth.enabled) {
+    if (new URLSearchParams(location.search).get("mode") === "reset") auth.login({ returnTo: "/my.html" });
+    else auth.register({ returnTo: "/my.html" });
+    return;
+  }
   const API = window.KSYS_API_BASE || "";
   const $ = (s) => document.querySelector(s);
   const $$ = (s) => Array.from(document.querySelectorAll(s));

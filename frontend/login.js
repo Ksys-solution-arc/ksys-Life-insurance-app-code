@@ -7,6 +7,26 @@
   const $ = (sel) => document.querySelector(sel);
   const $$ = (sel) => Array.from(document.querySelectorAll(sel));
 
+  // ---- Keycloak sign-in (every address except localhost) -------------
+  // The test forms below stay for local development only.
+  const auth = window.KSYS_AUTH;
+  if (auth && auth.enabled) {
+    $(".tabs").hidden = true;
+    ["#form-mobile", "#form-otp", "#form-password"].forEach((id) => ($(id).hidden = true));
+    $$(".register").forEach((p) => { if (!p.closest("#sso")) p.hidden = true; });
+    $("#sso").hidden = false;
+    auth.ready.then(() => {
+      if (auth.error) {
+        $("#sso-error").textContent = auth.error;
+        return;
+      }
+      if (auth.signedIn()) location.replace("my.html");
+    });
+    $("#sso-login").addEventListener("click", () => auth.login({ returnTo: "/my.html" }));
+    $("#sso-register").addEventListener("click", () => auth.register({ returnTo: "/my.html" }));
+    return;
+  }
+
   const tabOtp = $("#tab-otp");
   const tabPassword = $("#tab-password");
   const formMobile = $("#form-mobile");

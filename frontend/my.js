@@ -1,15 +1,42 @@
 // Customer portal: everything the signed-in customer can see and do.
-// The signed-in customer ID is kept in sessionStorage by the sign-in page (login.js).
+// Signed in through Keycloak (auth.js): the customer record is the one with the account's email.
+// On localhost (no Keycloak) the test sign-in page (login.js) keeps the customer ID in sessionStorage.
 (function () {
   const { call, inr0, inr2, date, dateTime, short, h, label, statusBadge, byNewest } = window.KSYS;
   const $ = (s) => document.querySelector(s);
+  const auth = window.KSYS_AUTH;
+  const sso = !!(auth && auth.enabled);
 
-  const customerId = sessionStorage.getItem("ksys.customerId");
-  if (!customerId) {
+  let customerId = sessionStorage.getItem("ksys.customerId");
+  if (!sso && !customerId) {
     location.replace("index.html");
     return;
   }
-  $("#sign-out").addEventListener("click", () => sessionStorage.removeItem("ksys.customerId"));
+  $("#sign-out").addEventListener("click", (e) => {
+    sessionStorage.removeItem("ksys.customerId");
+    if (sso) {
+      e.preventDefault();
+      auth.logout();
+    }
+  });
+
+  /** The customer record that belongs to the signed-in Keycloak account (matched by email). */
+  async function findMyCustomerId() {
+    await auth.ready;
+    if (auth.error) throw new Error(auth.error);
+    await auth.token();
+    const me = auth.profile();
+    if (!me || !me.email) throw new Error("Your account has no email address. Please contact us.");
+    const all = await call("Customer", "GET", "/api/customers");
+    const mine = (all || []).find((c) => (c.email || "").toLowerCase() === me.email);
+    if (!mine) {
+      const err = new Error(`No KSYS Life policy is registered with ${me.email}. If you have a policy, call us to add this email to it.`);
+      err.status = 404;
+      throw err;
+    }
+    sessionStorage.setItem("ksys.customerId", mine.id);
+    return mine.id;
+  }
 
   const MONTHS = { Monthly: 1, Quarterly: 3, HalfYearly: 6, Yearly: 12 };
   const PER = { Monthly: "a month", Quarterly: "a quarter", HalfYearly: "every 6 months", Yearly: "a year" };
@@ -58,9 +85,10 @@
   async function load() {
     $("#page-error").textContent = "";
     try {
+      if (sso) customerId = await findMyCustomerId();
       state.customer = await call("Customer", "GET", `/api/customers/${encodeURIComponent(customerId)}`);
     } catch (e) {
-      $("#page-error").textContent = e.status === 404 ? "We couldn't find your account. Please sign in again." : e.message;
+      $("#page-error").textContent = e.status === 404 && !sso ? "We couldn't find your account. Please sign in again." : e.message;
       return;
     }
     const safe = async (service, path) => { try { return await call(service, "GET", path); } catch { return null; } };
