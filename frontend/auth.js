@@ -216,11 +216,22 @@
   };
   window.KSYS_AUTH = api;
 
-  // Pages marked data-require-login: sign in first. Staff pages also get a "Sign out" link
-  // next to the existing header link.
+  // Pages marked data-require-login (loaded in <head>): sign in first, and keep the page invisible
+  // until then, so nobody sees it flash before the sign-in page. Staff pages also get a
+  // "Sign out" link next to the existing header link.
   if (!local && requireLogin) {
+    const page = document.documentElement;
+    if (!load()) page.style.visibility = "hidden";
     ready.then(() => {
-      if (!load()) login();
+      if (load()) {
+        page.style.visibility = "";
+      } else if (api.error) {
+        // Show the page with the reason instead of sending the visitor round in circles
+        page.style.visibility = "";
+        alert("Sign-in failed: " + api.error + "\nClose this tab and open the staff portal again.");
+      } else {
+        login();
+      }
     });
     if (staff) {
       document.addEventListener("DOMContentLoaded", () => {
